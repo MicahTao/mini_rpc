@@ -66,6 +66,20 @@ std::string LogEvent::toString()
     return ss.str();
 }
 
+static Logger* g_logger = NULL;
+
+Logger* Logger::GetGlobalLogger() {
+  return g_logger;
+}
+
+
+void Logger::InitGlobalLogger() {
+
+  LogLevel global_log_level = StringToLogLevel(Config::GetGlobalConfig()->m_log_level);
+  printf("Init log level [%s]\n", LogLevelToString(global_log_level).c_str());
+  g_logger = new Logger(global_log_level);
+
+}
 
 void Logger::pushLog(const std::string& msg)
 {

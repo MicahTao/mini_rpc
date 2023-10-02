@@ -1,12 +1,37 @@
+
+#ifndef ROCKET_COMMON_LOG_H
+#define ROCKET_COMMON_LOG_H
+
 #include <string>
 #include <queue>
 #include <semaphore.h>
 #include "mutex.h"
 
-#ifndef ROCKET_COMMON_LOG_H
-#define ROCKET_COMMON_LOG_H
-
 namespace rocket{
+
+#define DEBUGLOG(str, ...) \
+    if (rocket::Logger::GetGlobalLogger()->getLogLevel() <= rocket::Debug) \
+    { \
+        rocket::Logger::GetGlobalLogger()->pushLog((new rocket::LogEvent(rocket::LogLevel::Debug))->toString() \
+        + "[" + std::string(__FILE__) + ":" + std::to_string(__LINE__) + "]\t" + rocket::formatString(str, ##__VA_ARGS__) + "\n");\
+        rocket::Logger::GetGlobalLogger()->log();                                                                                \
+    } \
+
+#define INFOLOG(str, ...) \
+    if (rocket::Logger::GetGlobalLogger()->getLogLevel() <= rocket::Info) \
+    { \
+    rocket::Logger::GetGlobalLogger()->pushLog((new rocket::LogEvent(rocket::LogLevel::Info))->toString() \
+        + "[" + std::string(__FILE__) + ":" + std::to_string(__LINE__) + "]\t" + rocket::formatString(str, ##__VA_ARGS__) + "\n");\
+    rocket::Logger::GetGlobalLogger()->log();                                                                      \
+    } \
+
+#define ERRORLOG(str, ...) \
+    if (rocket::Logger::GetGlobalLogger()->getLogLevel() <= rocket::Error) \
+    { \
+        rocket::Logger::GetGlobalLogger()->pushLog((new rocket::LogEvent(rocket::LogLevel::Error))->toString() \
+        + "[" + std::string(__FILE__) + ":" + std::to_string(__LINE__) + "]\t" + rocket::formatString(str, ##__VA_ARGS__) + "\n");\
+        rocket::Logger::GetGlobalLogger()->log();                                                                                 \
+    } \
 
 template<typename... Args>
 std::string formatString(const char* str, Args&&... args)
@@ -77,8 +102,8 @@ public:
         return m_set_level;
     }
 
-    static Logger* GetGlobalLog();
-    static void InitGlobalLog();
+    static Logger* GetGlobalLogger();
+    static void InitGlobalLogger();
 
 };
 
