@@ -21,23 +21,23 @@ std::string LogLevelToString(LogLevel level)
     }
 }
 
-LogLevel StringToLogLevel(const std::string& log_level)
+LogLevel StringToLogLevel(const std::string& level)
 {
-    if (log_level == "DEBUG")
+    if (level == "DEBUG")
     {
         return Debug;
     }
-    else if (log_level == "INFO")
+    else if (level == "INFO")
     {
         return Info;
     }
-    else if (log_level == "ERROR")
+    else if (level == "ERROR")
     {
         return Error;
     }
     else
     {
-        return Unknown;
+        return UnKnown;
     }
 }
 
@@ -59,7 +59,8 @@ std::string LogEvent::toString()
     m_thread_id = getThreadId();
 
     std::stringstream ss;
-    ss  << "[" << LogLevelToString(m_level) << "]\t"
+    ss  << "[" << m_file_name << ":" << std::to_string(m_file_line) << "]\t" 
+        << "[" << LogLevelToString(m_level) << "]\t"
         << "[" << time_str << "]\t"
         << "[" << std::string(__FILE__) << ":" << __LINE__ << "]\t";
 
