@@ -28,14 +28,17 @@ LIBS += /usr/lib/libprotobuf.a /usr/lib/libtinyxml.a
 COMM_OBJ := $(patsubst $(PATH_COMM)/%.cpp, $(PATH_OBJ)/%.o, $(wildcard $(PATH_COMM)/*.cpp))
 NET_OBJ := $(patsubst $(PATH_NET)/%.cpp, $(PATH_OBJ)/%.o, $(wildcard $(PATH_NET)/*.cpp))
 
-ALL_TESTS : $(PATH_BIN)/test_log
+ALL_TESTS : $(PATH_BIN)/test_log $(PATH_BIN)/test_eventloop
 
-TEST_CASE_OUT := $(PATH_OBJ)/test_log
+TEST_CASE_OUT := $(PATH_OBJ)/test_log $(PATH_OBJ)/test_eventloop
 
 LIB_OUT := $(PATH_LIB)/librocket.a
 
 $(PATH_BIN)/test_log : $(LIB_OUT)
-	$(CXX) $(CXXFLAGS) $(PATH_TESTCASES)/test_log.cpp -o $(PATH_BIN)/test_log $(LIB_OUT) $(LIBS) -ldl -pthread
+	$(CXX) $(CXXFLAGS) $(PATH_TESTCASES)/test_log.cpp -o $@ $(LIB_OUT) $(LIBS) -ldl -pthread
+
+$(PATH_BIN)/test_eventloop : $(LIB_OUT)
+	$(CXX) $(CXXFLAGS) $(PATH_TESTCASES)/test_eventloop.cpp -o $@ $(LIB_OUT) $(LIBS) -ldl -pthread
 
 $(LIB_OUT) : $(COMM_OBJ) $(NET_OBJ)
 	cd $(PATH_OBJ) && ar rcv librocket.a *.o && cp librocket.a ../lib/

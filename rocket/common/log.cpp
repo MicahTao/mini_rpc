@@ -62,7 +62,7 @@ std::string LogEvent::toString()
     ss  << "[" << m_file_name << ":" << std::to_string(m_file_line) << "]\t" 
         << "[" << LogLevelToString(m_level) << "]\t"
         << "[" << time_str << "]\t"
-        << "[" << std::string(__FILE__) << ":" << __LINE__ << "]\t";
+        << "[" << m_pid << ":" << m_thread_id << "]\t";
 
     return ss.str();
 }

@@ -1,0 +1,65 @@
+#include <pthread.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+#include <string.h>
+#include <memory>
+#include "rocket/common/log.h"
+#include "rocket/common/config.h"
+#include "rocket/net/fd_event.h"
+#include "rocket/net/eventloop.h"
+#include "rocket/net/wakeup_fd_event.h"
+
+
+int main() {
+    rocket::Config::SetGlobalConfig("../config/rocket.xml");
+    rocket::Logger::InitGlobalLogger();
+
+
+    int listenfd = socket(AF_INET, SOCK_STREAM, 0);
+    if (listenfd < 0) {
+        ERRORLOG("listenfd < 0");
+        exit(listenfd);
+    }
+
+    struct sockaddr_in server_addr;
+    memset(&server_addr, 0, sizeof(server_addr));
+
+    server_addr.sin_family = AF_INET;
+    server_addr.sin_port = htons(8888);
+    inet_aton("127.0.0.1", &server_addr.sin_addr);
+
+    if (bind(listenfd, (struct sockaddr*)&server_addr, sizeof(server_addr)) < 0) {
+        ERRORLOG("bind error");
+        exit(1);
+    }
+
+    if (listen(listenfd, 100) < 0) {
+        ERRORLOG("listen error");
+        exit(1);
+    }
+
+    rocket::FdEvent event(listenfd);
+    event.listen(rocket::FdEvent::IN_EVENT, [listenfd]() {
+        sockaddr_in client_addr;
+        socklen_t client_addr_len = sizeof(client_addr);
+        memset(&client_addr, 0, sizeof(client_addr));
+
+        int clientfd = accept(listenfd, (struct sockaddr*)&client_addr, &client_addr_len);
+
+        DEBUGLOG("success accept client fd: %d, peer addr: %s:%d", clientfd, inet_ntoa(client_addr.sin_addr), ntohs(client_addr.sin_port));
+    });
+
+    
+    
+    rocket::EventLoop* eventloop = new rocket::EventLoop();
+
+    eventloop->addEpollEvent(&event);
+
+    eventloop->loop();
+
+    return 0;
+
+}
+

@@ -105,12 +105,13 @@ public:
 
 private:
 
+    LogLevel m_level;
+
     std::string m_file_name;
     int32_t m_file_line;
     int32_t m_thread_id;
     int32_t m_pid;
     
-    LogLevel m_level;
 
 
 };
