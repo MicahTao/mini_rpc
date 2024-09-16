@@ -11,6 +11,10 @@ FdEvent::FdEvent(int fd): m_fd(fd) {
 
 }
 
+FdEvent::FdEvent() {
+    memset(&m_listen_events, 0, sizeof(m_listen_events));
+}
+
 std::function<void()> FdEvent::handler(TriggerEvent event_type) {
     if (event_type == TriggerEvent::IN_EVENT) {
         return m_read_cb;

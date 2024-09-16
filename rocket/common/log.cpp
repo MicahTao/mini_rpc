@@ -59,10 +59,9 @@ std::string LogEvent::toString()
     m_thread_id = getThreadId();
 
     std::stringstream ss;
-    ss  << "[" << m_file_name << ":" << std::to_string(m_file_line) << "]\t" 
+    ss  << "[" << time_str << "]\t" << "[" << m_pid << ":" << m_thread_id << "] "
         << "[" << LogLevelToString(m_level) << "]\t"
-        << "[" << time_str << "]\t"
-        << "[" << m_pid << ":" << m_thread_id << "]\t";
+        << "[" << m_file_name << ":" << std::to_string(m_file_line) << "]\t";
 
     return ss.str();
 }

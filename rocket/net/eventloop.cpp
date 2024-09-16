@@ -60,6 +60,8 @@ EventLoop::EventLoop() {
     }
 
     initWakeupFdEvent();
+    initTimer();
+
     t_current_eventloop = this;
 
 }
@@ -71,6 +73,19 @@ EventLoop::~EventLoop() {
         delete m_wakeup_fd_event;
         m_wakeup_fd_event = nullptr;
     }
+    if (m_timer) {
+        delete m_timer;
+        m_timer = nullptr;
+    }
+}
+
+void EventLoop::initTimer() {
+    m_timer = new Timer();
+    addEpollEvent(m_timer);
+}
+
+void EventLoop::addTimerEvent(TimerEvent::s_ptr event) {
+    m_timer->addTimerEvent(event);
 }
 
 

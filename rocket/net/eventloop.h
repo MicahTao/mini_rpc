@@ -8,6 +8,8 @@
 #include "rocket/common/mutex.h"
 #include "rocket/net/fd_event.h"
 #include "rocket/net/wakeup_fd_event.h"
+#include "rocket/net/timer.h"
+#include "rocket/net/timer_event.h"
 
 namespace rocket {
 
@@ -32,7 +34,11 @@ public:
 
     void addTask(std::function<void()> cb, bool is_wakeup = false);
 
+    void addTimerEvent(TimerEvent::s_ptr event);
+
 private:
+
+    void initTimer();
 
     void dealWakeup();
 
@@ -56,6 +62,8 @@ private:
     std::queue<std::function<void()>> m_pending_tasks; // 队列中存放的是回调函数
 
     Mutex m_mutex;
+
+    Timer * m_timer {nullptr};
 
 
 
