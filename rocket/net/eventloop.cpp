@@ -209,4 +209,11 @@ bool EventLoop::isInLoopThread() {
     return m_thread_id == getThreadId();
 }
 
+EventLoop* EventLoop::GetCurrentEventLoop() {
+    if (t_current_eventloop == nullptr) {
+        t_current_eventloop = new EventLoop();
+    }
+    return t_current_eventloop;
+}
+
 }
