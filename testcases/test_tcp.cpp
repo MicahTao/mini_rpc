@@ -15,7 +15,7 @@ void test_tcp_server() {
 
 
 int main() {
-    rocket::Config::SetGlobalConfig("../config/rocket.xml");
+    rocket::Config::SetGlobalConfig("/home/nio/micah/rpc/rpc/config/rocket.xml");
     rocket::Logger::InitGlobalLogger();
 
     test_tcp_server();

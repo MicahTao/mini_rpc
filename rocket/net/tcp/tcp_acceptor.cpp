@@ -51,7 +51,7 @@ TcpAcceptor::~TcpAcceptor() {
 
 }
 
-int TcpAcceptor::accept() {
+std::pair<int, NetAddr::s_ptr> TcpAcceptor::accept() {
     if (m_family == AF_INET) {
         struct sockaddr_in client_addr;
         memset(&client_addr, 0, sizeof(client_addr));
@@ -61,9 +61,9 @@ int TcpAcceptor::accept() {
         if (client_sockfd < 0) {
             ERRORLOG("accept failed, errno: %d, error: %s", errno, strerror(errno));
         }
-        // IPNetAddr peer_addr(client_addr);
-        INFOLOG("accept a new connection, peer addr: %s", rocket::IPNetAddr(client_addr).toString().c_str());
-        return client_sockfd;
+        IPNetAddr::s_ptr peer_addr = std::make_shared<IPNetAddr>(client_addr);
+        INFOLOG("accept a new connection, peer addr: %s", peer_addr->toString().c_str());
+        return std::make_pair(client_sockfd, peer_addr);
     }
 }
 

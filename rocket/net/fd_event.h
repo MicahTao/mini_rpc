@@ -30,7 +30,9 @@ public:
 
     epoll_event getEpollEvent() const { return m_listen_events; }
 
+    void setNonBlock();
 
+    void cancel(FdEvent::TriggerEvent event_type);
 
 
 private:

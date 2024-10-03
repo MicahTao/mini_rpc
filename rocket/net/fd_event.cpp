@@ -3,6 +3,7 @@
 #include "rocket/common/log.h"
 #include <string.h>
 #include <unistd.h>
+#include <fcntl.h>
 
 namespace rocket {
 
@@ -35,6 +36,22 @@ void FdEvent::listen(TriggerEvent event_type, std::function<void()> cb) {
         m_write_cb = cb;
     } else {
         return;
+    }
+}
+
+void FdEvent::setNonBlock() {
+    int flags = fcntl(m_fd, F_GETFL, 0);
+    if (flags & O_NONBLOCK) {
+        return;
+    }
+    fcntl(m_fd, F_SETFL, flags | O_NONBLOCK);
+}
+
+void FdEvent::cancel(FdEvent::TriggerEvent event_type) {
+    if (event_type == TriggerEvent::IN_EVENT) {
+        m_listen_events.events &= (~EPOLLIN);
+    } else if (event_type == TriggerEvent::OUT_EVENT) {
+        m_listen_events.events &= (~EPOLLOUT);
     }
 }
 

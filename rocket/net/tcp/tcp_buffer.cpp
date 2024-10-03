@@ -54,7 +54,7 @@ void TcpBuffer::resizeBuffer(int size) {
 }
 
 void TcpBuffer::adjustBuffer() {
-    if (writeIndex() <= m_buffer_size && readIndex() < writeIndex()) {
+    if (writeIndex() < m_buffer_size && readIndex() <= writeIndex()) {
         memcpy(m_buffer.data(), m_buffer.data() + readIndex(), readableBytes());
     } else {
         // normally, this should not happen

@@ -1,7 +1,9 @@
 #ifndef ROCKET_NET_TCP_TCP_SERVER_H
 #define ROCKET_NET_TCP_TCP_SERVER_H
 
+#include <set>
 #include "rocket/net/tcp/tcp_acceptor.h"
+#include "rocket/net/tcp/tcp_connection.h"
 #include "rocket/net/tcp/net_addr.h"
 #include "rocket/net/eventloop.h"
 #include "rocket/net/io_thread_group.h"
@@ -41,7 +43,7 @@ private:
 
     int m_clients_counts {0};
 
-
+    std::set<TcpConnection::s_ptr> m_connections;
 
 };
 
