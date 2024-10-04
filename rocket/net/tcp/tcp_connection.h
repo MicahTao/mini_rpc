@@ -21,12 +21,17 @@ enum TcpState {
     Closed
 };
 
+enum TcpConnectionType {
+    TcpConnectionTypeServer = 1,
+    TcpConnectionTypeClient
+};
+
 public:
     typedef std::shared_ptr<TcpConnection> s_ptr;
 
 
 public:
-    TcpConnection(IOThread* io_thread, int fd, int buffer_size, NetAddr::s_ptr peer_addr);
+    TcpConnection(EventLoop * loop, int fd, int buffer_size, NetAddr::s_ptr peer_addr);
     ~TcpConnection();
 
     void onRead();
@@ -41,9 +46,14 @@ public:
     void shutdown();
 
 
+    void setConnectType(const TcpConnectionType type) {
+        m_connect_type = type;
+    }
+
 private:
 
-    IOThread* m_io_thread {nullptr};
+    // IOThread* m_io_thread {nullptr};
+    EventLoop * m_event_loop {nullptr};
 
     NetAddr::s_ptr m_local_addr {nullptr};
     NetAddr::s_ptr m_peer_addr {nullptr};
@@ -56,6 +66,8 @@ private:
     TcpState m_state;
 
     int m_fd {0};
+
+    TcpConnectionType m_connect_type {TcpConnectionTypeServer};
 
 };
 

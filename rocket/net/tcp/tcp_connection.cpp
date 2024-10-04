@@ -7,8 +7,8 @@
 #include "rocket/net/fd_event.h"
 
 namespace rocket {
-TcpConnection::TcpConnection(IOThread* io_thread, int fd, int buffer_size, NetAddr::s_ptr peer_addr)
-    : m_io_thread(io_thread), m_fd(fd), m_peer_addr(peer_addr), m_state(TcpState::NotConnected) {
+TcpConnection::TcpConnection(EventLoop * loop, int fd, int buffer_size, NetAddr::s_ptr peer_addr)
+    : m_event_loop(loop), m_fd(fd), m_peer_addr(peer_addr), m_state(TcpState::NotConnected) {
     m_read_buffer = std::make_shared<TcpBuffer>(buffer_size);
     m_write_buffer = std::make_shared<TcpBuffer>(buffer_size);
 
@@ -16,7 +16,7 @@ TcpConnection::TcpConnection(IOThread* io_thread, int fd, int buffer_size, NetAd
     m_fd_event->setNonBlock();
     m_fd_event->listen(FdEvent::IN_EVENT, std::bind(&TcpConnection::onRead, this));
 
-    m_io_thread->getEventLoop()->addEpollEvent(m_fd_event);
+    m_event_loop->addEpollEvent(m_fd_event);
 }
 
 TcpConnection::~TcpConnection() {
@@ -104,7 +104,7 @@ void TcpConnection::onWrite() {
     if (is_wrote_all) {
         DEBUGLOG("TcpConnection::onWrite() write all data, peer address %s, client fd %d", m_peer_addr->toString().c_str(), m_fd);
         m_fd_event->cancel(FdEvent::OUT_EVENT);
-        m_io_thread->getEventLoop()->addEpollEvent(m_fd_event);
+        m_event_loop->addEpollEvent(m_fd_event);
     }
 }
 
@@ -125,7 +125,7 @@ void TcpConnection::excute() {
     m_write_buffer->writeToBuffer(msg.c_str(), msg.size());
 
     m_fd_event->listen(FdEvent::OUT_EVENT, std::bind(&TcpConnection::onWrite, this));
-    m_io_thread->getEventLoop()->addEpollEvent(m_fd_event);
+    m_event_loop->addEpollEvent(m_fd_event);
 
 
 }
@@ -146,7 +146,7 @@ void TcpConnection::clear() {
     m_fd_event->cancel(FdEvent::IN_EVENT);
     m_fd_event->cancel(FdEvent::OUT_EVENT);
 
-    m_io_thread->getEventLoop()->removeEpollEvent(m_fd_event);
+    m_event_loop->removeEpollEvent(m_fd_event);
     m_state = TcpState::Closed;
 
 }

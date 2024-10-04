@@ -14,6 +14,8 @@
 #include "rocket/net/timer_event.h"
 #include "rocket/net/io_thread.h"
 #include "rocket/net/io_thread_group.h"
+#include "rocket/net/tcp/net_addr.h"
+#include "rocket/net/tcp/tcp_client.h"
 
 void test_client() {
 
@@ -60,11 +62,20 @@ void test_client() {
 
 }
 
+void test_tcp_client() {
+    rocket::TcpClient client(std::make_shared<rocket::IPNetAddr>("127.0.0.1", 12345));
+    client.connect([]() {
+        DEBUGLOG("connect success,")
+    }
+    );
+}
+
 int main() {
     rocket::Config::SetGlobalConfig("/home/nio/micah/rpc/rpc/config/rocket.xml");
     rocket::Logger::InitGlobalLogger();
 
-    test_client();
+    // test_client();
+    test_tcp_client();
     
 
     return 0;

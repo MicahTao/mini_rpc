@@ -44,7 +44,7 @@ void TcpServer::onAccept() {
     INFOLOG("accept client fd %d", client_fd);
 
     IOThread* io_thread = m_io_thread_group->getIOThread();
-    TcpConnection::s_ptr conn = std::make_shared<TcpConnection>(io_thread, client_fd, 128, client_addr);
+    TcpConnection::s_ptr conn = std::make_shared<TcpConnection>(io_thread->getEventLoop(), client_fd, 128, client_addr);
     conn->setState(TcpConnection::Connected);
 
     m_connections.insert(conn);

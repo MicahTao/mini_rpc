@@ -39,6 +39,10 @@ public:
 
     void addTimerEvent(TimerEvent::s_ptr event);
 
+    bool isLooping() {
+        return m_is_looping;
+    }
+
 private:
 
     void initTimer();
@@ -68,6 +72,7 @@ private:
 
     Timer * m_timer {nullptr};
 
+    bool m_is_looping {false};
 
 
 };
