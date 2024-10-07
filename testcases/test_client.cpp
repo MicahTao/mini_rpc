@@ -64,8 +64,23 @@ void test_client() {
 
 void test_tcp_client() {
     rocket::TcpClient client(std::make_shared<rocket::IPNetAddr>("127.0.0.1", 12345));
-    client.connect([]() {
-        DEBUGLOG("connect success,")
+    client.connect([&client]() {
+        DEBUGLOG("connect success,");
+        std::shared_ptr<rocket::StringProtocol> message= std::make_shared<rocket::StringProtocol>();
+        message->info = "hello rocket";
+        message->setReqId("123456");
+        client.writeMessage(message, [](rocket::AbstractProtocol::s_ptr msg_ptr) {
+            DEBUGLOG("write success: %s", std::dynamic_pointer_cast<rocket::StringProtocol>(msg_ptr)->info.c_str());
+        });
+
+        client.readMessage("123456", [](rocket::AbstractProtocol::s_ptr msg_ptr) {
+            auto msg = std::dynamic_pointer_cast<rocket::StringProtocol>(msg_ptr);
+            DEBUGLOG("read success: %s, request id = %s", msg->info.c_str(), msg->getReqId().c_str());
+        });
+        message->setReqId("123457");
+        client.writeMessage(message, [](rocket::AbstractProtocol::s_ptr msg_ptr) {
+            DEBUGLOG("write success again: %s", std::dynamic_pointer_cast<rocket::StringProtocol>(msg_ptr)->info.c_str());
+        });
     }
     );
 }

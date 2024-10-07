@@ -7,20 +7,30 @@
 #include "rocket/net/fd_event.h"
 
 namespace rocket {
-TcpConnection::TcpConnection(EventLoop * loop, int fd, int buffer_size, NetAddr::s_ptr peer_addr)
-    : m_event_loop(loop), m_fd(fd), m_peer_addr(peer_addr), m_state(TcpState::NotConnected) {
+TcpConnection::TcpConnection(EventLoop * loop, int fd, int buffer_size, NetAddr::s_ptr peer_addr, TcpConnectionType type /*= TcpConnectionTypeServer*/)
+    : m_event_loop(loop), m_fd(fd), m_peer_addr(peer_addr), m_state(TcpState::NotConnected), m_connect_type(type) {
     m_read_buffer = std::make_shared<TcpBuffer>(buffer_size);
     m_write_buffer = std::make_shared<TcpBuffer>(buffer_size);
 
     m_fd_event = FdEventGroup::GetFdEventGroup()->getFdEvent(fd);
     m_fd_event->setNonBlock();
-    m_fd_event->listen(FdEvent::IN_EVENT, std::bind(&TcpConnection::onRead, this));
 
-    m_event_loop->addEpollEvent(m_fd_event);
+    // m_fd_event->listen(FdEvent::IN_EVENT, std::bind(&TcpConnection::onRead, this));
+    // m_event_loop->addEpollEvent(m_fd_event);
+
+    m_coder = new StringCoder();
+
+    if (m_connect_type == TcpConnectionTypeServer) {
+        listenRead();
+    }
 }
 
 TcpConnection::~TcpConnection() {
     DEBUGLOG("TcpConnection::~TcpConnection()")
+    if (m_coder) {
+        delete m_coder;
+        m_coder = nullptr;
+    }
 }
 
 void TcpConnection::onRead() {
@@ -80,6 +90,15 @@ void TcpConnection::onWrite() {
         return;
     }
 
+    if (m_connect_type == TcpConnectionTypeClient) {
+        DEBUGLOG("TcpConnection::onWrite() connection type is client, peer address %s, client fd %d", m_peer_addr->toString().c_str(), m_fd);
+        std::vector<AbstractProtocol::s_ptr> messages;
+        for (auto& msg : m_send_callbacks) {
+            messages.push_back(msg.first);
+        }
+        m_coder->encode(messages, m_write_buffer);
+    }
+
     bool is_wrote_all = false;
     while (!is_wrote_all) {
         if (m_write_buffer->readableBytes() == 0) {
@@ -106,27 +125,46 @@ void TcpConnection::onWrite() {
         m_fd_event->cancel(FdEvent::OUT_EVENT);
         m_event_loop->addEpollEvent(m_fd_event);
     }
+
+    if (m_connect_type == TcpConnectionTypeClient) {
+        for (auto& it : m_send_callbacks) {
+            it.second(it.first);
+        }
+        m_send_callbacks.clear();
+    }
 }
 
 
 void TcpConnection::excute() {
     DEBUGLOG("TcpConnection::excute()");
-    
-    std::vector<char> buffer;
-    m_read_buffer->readFromBuffer(buffer, m_read_buffer->readableBytes());
+    if (m_connect_type == TcpConnectionTypeServer) {
+        std::vector<char> buffer;
+        m_read_buffer->readFromBuffer(buffer, m_read_buffer->readableBytes());
 
-    std::string msg;
-    for (auto &c : buffer) {
-        msg += c;
+        std::string msg(buffer.begin(), buffer.end());
+
+        INFOLOG("TcpConnection::excute()::server msg: %s, from %s, client fd %d", msg.c_str(), m_peer_addr->toString().c_str(), m_fd);
+
+        m_write_buffer->writeToBuffer(msg.c_str(), msg.size());
+
+        // m_fd_event->listen(FdEvent::OUT_EVENT, std::bind(&TcpConnection::onWrite, this));
+        // m_event_loop->addEpollEvent(m_fd_event);
+        listenWrite();
+    } else {
+        std::vector<AbstractProtocol::s_ptr> result;
+        m_coder->decode(result, m_read_buffer);
+        
+        DEBUGLOG("TcpConnection::excute()::client result size: %d", result.size());
+
+        for (auto &re : result) {
+            std::string req_id = re->getReqId();
+            auto it = m_recv_callbacks.find(req_id);
+            if (it != m_recv_callbacks.end()) {
+                it->second(re);
+            }
+        }
+
     }
-
-    INFOLOG("TcpConnection::excute() msg: %s, from %s, client fd %d", msg.c_str(), m_peer_addr->toString().c_str(), m_fd);
-
-    m_write_buffer->writeToBuffer(msg.c_str(), msg.size());
-
-    m_fd_event->listen(FdEvent::OUT_EVENT, std::bind(&TcpConnection::onWrite, this));
-    m_event_loop->addEpollEvent(m_fd_event);
-
 
 }
 
@@ -159,6 +197,27 @@ void TcpConnection::shutdown() {
     m_state = TcpState::HalfClosing;
 
     ::shutdown(m_fd, SHUT_RDWR);
+}
+
+
+void TcpConnection::listenWrite() {
+    m_fd_event->listen(FdEvent::OUT_EVENT, std::bind(&TcpConnection::onWrite, this));
+    m_event_loop->addEpollEvent(m_fd_event);
+}
+
+void TcpConnection::listenRead() {
+    m_fd_event->listen(FdEvent::IN_EVENT, std::bind(&TcpConnection::onRead, this));
+    m_event_loop->addEpollEvent(m_fd_event);
+}
+
+void TcpConnection::pushSendMessage(AbstractProtocol::s_ptr message, std::function<void(AbstractProtocol::s_ptr)> done) {
+    m_send_callbacks.push_back(std::make_pair(message, done));
+    DEBUGLOG("pushSendMessage, size: %d", m_send_callbacks.size());
+}
+
+void TcpConnection::pushRecvMessage(const std::string& req_id, std::function<void(AbstractProtocol::s_ptr)> done) {
+    m_recv_callbacks[req_id] = done;
+    DEBUGLOG("pushRecvMessage, size: %d", m_recv_callbacks.size());
 }
 
 }

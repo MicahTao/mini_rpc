@@ -61,8 +61,8 @@ void TcpBuffer::adjustBuffer() {
         ERRORLOG("adjust buffer error, read index[%d] is greater than write index[%d], and now buffer size[%d]", readIndex(), writeIndex(), m_buffer_size);
         return;
     }
-    m_read_index = 0;
     m_write_index = readableBytes();
+    m_read_index = 0;
 
 }
 

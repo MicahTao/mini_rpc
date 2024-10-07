@@ -2,9 +2,13 @@
 #define ROCKET_TCP_TCP_CONNECTION_H
 
 #include <memory>
+#include <vector>
+#include <map>
 #include "rocket/net/tcp/net_addr.h"
 #include "rocket/net/tcp/tcp_buffer.h"
 #include "rocket/net/io_thread.h"
+#include "rocket/net/abstract_protocol.h"
+#include "rocket/net/string_coder.h"
 
 
 namespace rocket {
@@ -31,7 +35,7 @@ public:
 
 
 public:
-    TcpConnection(EventLoop * loop, int fd, int buffer_size, NetAddr::s_ptr peer_addr);
+    TcpConnection(EventLoop * loop, int fd, int buffer_size, NetAddr::s_ptr peer_addr, TcpConnectionType type = TcpConnectionTypeServer);
     ~TcpConnection();
 
     void onRead();
@@ -50,6 +54,16 @@ public:
         m_connect_type = type;
     }
 
+
+    void listenWrite();
+
+    void listenRead();
+
+    void pushSendMessage(AbstractProtocol::s_ptr message, std::function<void(AbstractProtocol::s_ptr)> done);
+
+    void pushRecvMessage(const std::string& req_id, std::function<void(AbstractProtocol::s_ptr)> done);
+
+
 private:
 
     // IOThread* m_io_thread {nullptr};
@@ -61,13 +75,18 @@ private:
     TcpBuffer::s_ptr m_read_buffer {nullptr};
     TcpBuffer::s_ptr m_write_buffer {nullptr};
 
-    FdEvent* m_fd_event {nullptr};
+    FdEvent * m_fd_event {nullptr};
+
+    AbstractCoder * m_coder {nullptr};
 
     TcpState m_state;
 
     int m_fd {0};
 
     TcpConnectionType m_connect_type {TcpConnectionTypeServer};
+
+    std::vector<std::pair<AbstractProtocol::s_ptr, std::function<void(AbstractProtocol::s_ptr)>>> m_send_callbacks;
+    std::map<std::string, std::function<void(AbstractProtocol::s_ptr)>> m_recv_callbacks;
 
 };
 
