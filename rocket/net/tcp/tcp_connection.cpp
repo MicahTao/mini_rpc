@@ -5,6 +5,7 @@
 #include "rocket/common/log.h"
 #include "rocket/net/fd_event_group.h"
 #include "rocket/net/fd_event.h"
+#include "rocket/net/coder/tinypb_coder.h"
 
 namespace rocket {
 TcpConnection::TcpConnection(EventLoop * loop, int fd, int buffer_size, NetAddr::s_ptr peer_addr, TcpConnectionType type /*= TcpConnectionTypeServer*/)
@@ -18,7 +19,7 @@ TcpConnection::TcpConnection(EventLoop * loop, int fd, int buffer_size, NetAddr:
     // m_fd_event->listen(FdEvent::IN_EVENT, std::bind(&TcpConnection::onRead, this));
     // m_event_loop->addEpollEvent(m_fd_event);
 
-    m_coder = new StringCoder();
+    m_coder = new TinyPbCoder();
 
     if (m_connect_type == TcpConnectionTypeServer) {
         listenRead();
@@ -138,17 +139,29 @@ void TcpConnection::onWrite() {
 void TcpConnection::excute() {
     DEBUGLOG("TcpConnection::excute()");
     if (m_connect_type == TcpConnectionTypeServer) {
-        std::vector<char> buffer;
-        m_read_buffer->readFromBuffer(buffer, m_read_buffer->readableBytes());
+        // std::vector<char> buffer;
+        // m_read_buffer->readFromBuffer(buffer, m_read_buffer->readableBytes());
 
-        std::string msg(buffer.begin(), buffer.end());
+        // std::string msg(buffer.begin(), buffer.end());
 
-        INFOLOG("TcpConnection::excute()::server msg: %s, from %s, client fd %d", msg.c_str(), m_peer_addr->toString().c_str(), m_fd);
+        // INFOLOG("TcpConnection::excute()::server msg: %s, from %s, client fd %d", msg.c_str(), m_peer_addr->toString().c_str(), m_fd);
 
-        m_write_buffer->writeToBuffer(msg.c_str(), msg.size());
+        // m_write_buffer->writeToBuffer(msg.c_str(), msg.size());
 
         // m_fd_event->listen(FdEvent::OUT_EVENT, std::bind(&TcpConnection::onWrite, this));
         // m_event_loop->addEpollEvent(m_fd_event);
+
+        std::vector<AbstractProtocol::s_ptr> result;
+        std::vector<AbstractProtocol::s_ptr> reply_msgs;
+        m_coder->decode(result, m_read_buffer);
+        for (auto &re : result) {
+            INFOLOG("TcpConnection::excute()::server msg req id: %s, from %s, client fd %d", re->getReqId().c_str(), m_peer_addr->toString().c_str(), m_fd);
+            std::shared_ptr<TinyPbProtocol> reply = std::make_shared<TinyPbProtocol>();
+            reply->setReqId(re->getReqId());
+            reply->m_pb_data = "hello, this is rocket rpc server";
+            reply_msgs.emplace_back(reply);
+        }
+        m_coder->encode(reply_msgs, m_write_buffer);
         listenWrite();
     } else {
         std::vector<AbstractProtocol::s_ptr> result;

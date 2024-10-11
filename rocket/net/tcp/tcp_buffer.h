@@ -32,6 +32,7 @@ public:
     void moveReadIndex(int size);
     void moveWriteIndex(int size);
 
+    std::vector<char> getBuffer() { return m_buffer; }
 
 
 private:

@@ -3,6 +3,8 @@
 #include <sys/time.h>
 #include <sys/syscall.h>
 #include <unistd.h>
+#include <string.h>
+#include <arpa/inet.h>
 
 namespace rocket{
 
@@ -33,5 +35,15 @@ int64_t getNowMs() {
     gettimeofday(&val, NULL);
     return val.tv_sec * 1000 + val.tv_usec / 1000;
 }
+
+int32_t getInt32FromBytes(const char* bytes) {
+    int32_t re;
+    memcpy(&re, bytes, sizeof(int32_t));
+    return ntohl(re);
+}
+
+// int32_t getInt32FromBytes(const char* bytes) {
+//     return ntohl(*(int32_t*)bytes);
+// }
 
 }
