@@ -80,7 +80,7 @@ void TinyPbCoder::decode(std::vector<AbstractProtocol::s_ptr>& out_messages, Tcp
                 try {
                     pk_len = decodeInt32(tmp, i + 1, buffer->writeIndex() - 1);
                 } catch (const std::out_of_range& e) {
-                    ERRORLOG("decode pk len error: %s", e.what());
+                    DEBUGLOG("decode pk len error: %s", e.what());
                     continue;
                 }
                 DEBUGLOG("pk_len = %d", pk_len);

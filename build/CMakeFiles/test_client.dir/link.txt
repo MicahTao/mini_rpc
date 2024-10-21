@@ -1,0 +1,1 @@
+/usr/bin/c++ -rdynamic CMakeFiles/test_client.dir/testcases/test_client.cpp.o -o ../bin/test_client  ../lib/librocket.a -Wl,-Bstatic -ltinyxml -Wl,-Bdynamic -lprotobuf 

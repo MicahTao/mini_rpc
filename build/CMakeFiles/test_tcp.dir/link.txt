@@ -1,0 +1,1 @@
+/usr/bin/c++ -rdynamic CMakeFiles/test_tcp.dir/testcases/test_tcp.cpp.o -o ../bin/test_tcp  ../lib/librocket.a -Wl,-Bstatic -ltinyxml -Wl,-Bdynamic -lprotobuf 
