@@ -9,6 +9,7 @@
 #include "rocket/net/io_thread.h"
 #include "rocket/net/coder/abstract_protocol.h"
 #include "rocket/net/coder/string_coder.h"
+#include "rocket/net/rpc/rpc_dispatcher.h"
 
 
 namespace rocket {
@@ -62,6 +63,9 @@ public:
     void pushSendMessage(AbstractProtocol::s_ptr message, std::function<void(AbstractProtocol::s_ptr)> done);
 
     void pushRecvMessage(const std::string& req_id, std::function<void(AbstractProtocol::s_ptr)> done);
+
+    NetAddr::s_ptr getLocalAddr() const;
+    NetAddr::s_ptr getPeerAddr() const;
 
 
 private:

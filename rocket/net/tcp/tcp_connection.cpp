@@ -157,8 +157,9 @@ void TcpConnection::excute() {
         for (auto &re : result) {
             INFOLOG("TcpConnection::excute()::server msg req id: %s, from %s, client fd %d", re->getReqId().c_str(), m_peer_addr->toString().c_str(), m_fd);
             std::shared_ptr<TinyPbProtocol> reply = std::make_shared<TinyPbProtocol>();
-            reply->setReqId(re->getReqId());
-            reply->m_pb_data = "hello, this is rocket rpc server";
+            // reply->setReqId(re->getReqId());
+            // reply->m_pb_data = "hello, this is rocket rpc server";
+            RpcDispatcher::GetDispatcher()->dispatch(re, reply, this);
             reply_msgs.emplace_back(reply);
         }
         m_coder->encode(reply_msgs, m_write_buffer);
