@@ -64,8 +64,13 @@ public:
 
     void pushRecvMessage(const std::string& req_id, std::function<void(AbstractProtocol::s_ptr)> done);
 
-    NetAddr::s_ptr getLocalAddr() const;
-    NetAddr::s_ptr getPeerAddr() const;
+    NetAddr::s_ptr getLocalAddr() const {
+        return m_local_addr;
+    }
+    
+    NetAddr::s_ptr getPeerAddr() const {
+        return m_peer_addr;
+    }
 
 
 private:

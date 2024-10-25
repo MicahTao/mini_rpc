@@ -11,6 +11,8 @@
 
 namespace rocket {
 
+class TcpConnection;
+
 class RpcDispatcher {
 
 public:
