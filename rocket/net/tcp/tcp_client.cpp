@@ -74,9 +74,9 @@ void TcpClient::connect(std::function<void()> done) {
 }
 
 // message is the parameter of the callback function
-void TcpClient::readMessage(const std::string& req_id, std::function<void(AbstractProtocol::s_ptr)> done) {
+void TcpClient::readMessage(const std::string& msg_id, std::function<void(AbstractProtocol::s_ptr)> done) {
     // DEBUGLOG("TcpClient::readMessage() read message:");
-    m_connection->pushRecvMessage(req_id, done);
+    m_connection->pushRecvMessage(msg_id, done);
     m_connection->listenRead();
 }
 

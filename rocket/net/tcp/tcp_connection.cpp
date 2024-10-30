@@ -155,9 +155,9 @@ void TcpConnection::excute() {
         std::vector<AbstractProtocol::s_ptr> reply_msgs;
         m_coder->decode(result, m_read_buffer);
         for (auto &re : result) {
-            INFOLOG("TcpConnection::excute()::server msg req id: %s, from %s, client fd %d", re->getReqId().c_str(), m_peer_addr->toString().c_str(), m_fd);
+            INFOLOG("TcpConnection::excute()::server msg req id: %s, from %s, client fd %d", re->getMsgId().c_str(), m_peer_addr->toString().c_str(), m_fd);
             std::shared_ptr<TinyPbProtocol> reply = std::make_shared<TinyPbProtocol>();
-            // reply->setReqId(re->getReqId());
+            // reply->setMsgId(re->getMsgId());
             // reply->m_pb_data = "hello, this is rocket rpc server";
             RpcDispatcher::GetDispatcher()->dispatch(re, reply, this);
             reply_msgs.emplace_back(reply);
@@ -171,8 +171,8 @@ void TcpConnection::excute() {
         DEBUGLOG("TcpConnection::excute()::client result size: %d", result.size());
 
         for (auto &re : result) {
-            std::string req_id = re->getReqId();
-            auto it = m_recv_callbacks.find(req_id);
+            std::string msg_id = re->getMsgId();
+            auto it = m_recv_callbacks.find(msg_id);
             if (it != m_recv_callbacks.end()) {
                 it->second(re);
             }
@@ -229,8 +229,8 @@ void TcpConnection::pushSendMessage(AbstractProtocol::s_ptr message, std::functi
     DEBUGLOG("pushSendMessage, size: %d", m_send_callbacks.size());
 }
 
-void TcpConnection::pushRecvMessage(const std::string& req_id, std::function<void(AbstractProtocol::s_ptr)> done) {
-    m_recv_callbacks[req_id] = done;
+void TcpConnection::pushRecvMessage(const std::string& msg_id, std::function<void(AbstractProtocol::s_ptr)> done) {
+    m_recv_callbacks[msg_id] = done;
     DEBUGLOG("pushRecvMessage, size: %d", m_recv_callbacks.size());
 }
 

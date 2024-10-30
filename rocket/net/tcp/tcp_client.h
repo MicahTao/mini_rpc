@@ -22,7 +22,7 @@ public:
     void connect(std::function<void()> done);
 
 
-    void readMessage(const std::string& req_id, std::function<void(AbstractProtocol::s_ptr)> done);
+    void readMessage(const std::string& msg_id, std::function<void(AbstractProtocol::s_ptr)> done);
 
     void writeMessage(AbstractProtocol::s_ptr message, std::function<void(AbstractProtocol::s_ptr)> done);
 

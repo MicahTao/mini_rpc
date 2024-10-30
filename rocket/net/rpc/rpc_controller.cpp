@@ -5,7 +5,7 @@ namespace rocket {
 void RpcController::Reset() {
     m_error_code = 0;
     m_error_info = "";
-    m_req_id = "";
+    m_msg_id = "";
     m_is_failed = false;
     m_is_canceled = false;
     m_remote_addr = nullptr;
@@ -50,12 +50,12 @@ std::string RpcController::GetErrorInfo() const {
     return m_error_info;
 }
 
-void RpcController::SetReqId(const std::string& req_id) {
-    m_req_id = req_id;
+void RpcController::SetMsgId(const std::string& msg_id) {
+    m_msg_id = msg_id;
 }
 
-std::string RpcController::GetReqId() const {
-    return m_req_id;
+std::string RpcController::GetMsgId() const {
+    return m_msg_id;
 }
 
 void RpcController::SetRemoteAddr(const NetAddr::s_ptr remote_addr) {

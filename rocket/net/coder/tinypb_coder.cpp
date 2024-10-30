@@ -38,9 +38,9 @@ std::string TinyPbCoder::decodeString(const std::vector<char>& buffer, int& inde
 bool TinyPbCoder::parseMessage(std::shared_ptr<TinyPbProtocol>& message, const std::vector<char>& buffer, int start_index, int end_index) {
     try {
         int cur_index = start_index + sizeof(char) + sizeof(message->m_pk_len);
-        message->m_req_id = decodeString(buffer, cur_index, end_index);
-        message->m_req_id_len = message->m_req_id.length();
-        DEBUGLOG("req_id: %s", message->m_req_id.c_str());
+        message->m_msg_id = decodeString(buffer, cur_index, end_index);
+        message->m_msg_id_len = message->m_msg_id.length();
+        DEBUGLOG("msg_id: %s", message->m_msg_id.c_str());
 
         message->m_method_name = decodeString(buffer, cur_index, end_index);
         message->m_method_name_len = message->m_method_name.length();
@@ -53,7 +53,7 @@ bool TinyPbCoder::parseMessage(std::shared_ptr<TinyPbProtocol>& message, const s
         message->m_err_info_len = message->m_err_info.length();
         DEBUGLOG("err_info: %s", message->m_err_info.c_str());
 
-        int pb_data_len = message->m_pk_len - message->m_req_id_len - message->m_method_name_len - message->m_err_info_len - 2 - 24;
+        int pb_data_len = message->m_pk_len - message->m_msg_id_len - message->m_method_name_len - message->m_err_info_len - 2 - 24;
         message->m_pb_data = decodeString(buffer, cur_index, pb_data_len, end_index);
         
         message->parse_success = true;
@@ -146,12 +146,12 @@ void TinyPbCoder::encodeString(char * & buffer, const std::string& str) {
 }
 
 const char * TinyPbCoder::encodeTinyPb(std::shared_ptr<TinyPbProtocol> message, int& len) {
-    if (message->m_req_id.empty()) {
-        message->setReqId("123456789");
+    if (message->m_msg_id.empty()) {
+        message->setMsgId("123456789");
     }
-    DEBUGLOG("req_id = %s", message->m_req_id.c_str());
+    DEBUGLOG("msg_id = %s", message->m_msg_id.c_str());
 
-    int pk_len = 2 + 24 +message->m_req_id.length() + message->m_method_name.length() + message->m_err_info.length() + message->m_pb_data.length();
+    int pk_len = 2 + 24 +message->m_msg_id.length() + message->m_method_name.length() + message->m_err_info.length() + message->m_pb_data.length();
     DEBUGLOG("pk_len = %d", pk_len);
 
     char * buf = new char[pk_len];
@@ -162,7 +162,7 @@ const char * TinyPbCoder::encodeTinyPb(std::shared_ptr<TinyPbProtocol> message, 
 
     encodeInt32(tmp, pk_len);
 
-    encodeString(tmp, message->m_req_id);
+    encodeString(tmp, message->m_msg_id);
 
     encodeString(tmp, message->m_method_name);
 
@@ -180,14 +180,14 @@ const char * TinyPbCoder::encodeTinyPb(std::shared_ptr<TinyPbProtocol> message, 
     *tmp = TinyPbProtocol::PB_END; // End
 
     message->m_pk_len = pk_len;
-    message->m_req_id_len = message->m_req_id.length();
+    message->m_msg_id_len = message->m_msg_id.length();
     message->m_method_name_len = message->m_method_name.length();
     message->m_err_info_len = message->m_err_info.length();
     message->parse_success = true;
 
     len = pk_len;
 
-    DEBUGLOG("encodeTinyPb message[%s] len = %d", message->m_req_id.c_str(), len);
+    DEBUGLOG("encodeTinyPb message[%s] len = %d", message->m_msg_id.c_str(), len);
 
     return buf;
 }

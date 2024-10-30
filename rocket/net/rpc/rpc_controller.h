@@ -38,9 +38,9 @@ class RpcController :public google::protobuf::RpcController {
 
     std::string GetErrorInfo() const;
 
-    void SetReqId(const std::string& req_id);
+    void SetMsgId(const std::string& msg_id);
 
-    std::string GetReqId() const;
+    std::string GetMsgId() const;
 
     void SetRemoteAddr(const NetAddr::s_ptr remote_addr);
 
@@ -60,7 +60,7 @@ class RpcController :public google::protobuf::RpcController {
 
     std::string m_error_info;
 
-    std::string m_req_id;
+    std::string m_msg_id;
 
     bool m_is_canceled {false};
 

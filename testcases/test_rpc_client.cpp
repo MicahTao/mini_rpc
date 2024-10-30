@@ -32,7 +32,7 @@ void test_rpc_client() {
         DEBUGLOG("connected to %s", addr->toString().c_str());
 
         std::shared_ptr<rocket::TinyPbProtocol> msg = std::make_shared<rocket::TinyPbProtocol>();
-        msg->setReqId("99998888");
+        msg->setMsgId("99998888");
         msg->m_method_name = "Order.makeOrder";
 
         makeOrderRequest request;
@@ -50,7 +50,7 @@ void test_rpc_client() {
 
         client.readMessage("99998888", [](rocket::AbstractProtocol::s_ptr msg) {
             std::shared_ptr<rocket::TinyPbProtocol> resp_msg = std::dynamic_pointer_cast<rocket::TinyPbProtocol>(msg);
-            DEBUGLOG("read message success, request: %s : %s", resp_msg->getReqId().c_str(), resp_msg->m_pb_data.c_str());
+            DEBUGLOG("read message success, request: %s : %s", resp_msg->getMsgId().c_str(), resp_msg->m_pb_data.c_str());
             assert(resp_msg->m_method_name == "Order.makeOrder");
             makeOrderResponse response;
             if (!response.ParseFromString(resp_msg->m_pb_data)) {

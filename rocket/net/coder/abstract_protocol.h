@@ -15,12 +15,12 @@ public:
     AbstractProtocol() = default;
     virtual ~AbstractProtocol() {}
 
-    std::string getReqId() const { return m_req_id; }
+    std::string getMsgId() const { return m_msg_id; }
 
-    void setReqId(const std::string& req_id) { m_req_id = req_id; }
+    void setMsgId(const std::string& msg_id) { m_msg_id = msg_id; }
 
 protected:
-    std::string m_req_id;
+    std::string m_msg_id;
 
 
 

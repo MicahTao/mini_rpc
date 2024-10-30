@@ -28,7 +28,7 @@ void RpcDispatcher::dispatch(AbstractProtocol::s_ptr request, AbstractProtocol::
     std::shared_ptr<TinyPbProtocol> resp_protocol = std::dynamic_pointer_cast<TinyPbProtocol>(response);
 
     resp_protocol->m_method_name = req_protocol->m_method_name;
-    resp_protocol->m_req_id = req_protocol->m_req_id;
+    resp_protocol->m_msg_id = req_protocol->m_msg_id;
     
     std::string full_name = req_protocol->m_method_name;
     std::string service_name;
@@ -43,7 +43,7 @@ void RpcDispatcher::dispatch(AbstractProtocol::s_ptr request, AbstractProtocol::
 
     auto it = m_service_map.find(service_name);
     if (it == m_service_map.end()) {
-        INFOLOG("service not found, service_name:{%s} request_id:{%s}", service_name.c_str(), req_protocol->m_req_id.c_str());
+        INFOLOG("service not found, service_name:{%s} request_id:{%s}", service_name.c_str(), req_protocol->m_msg_id.c_str());
         setTinyPbError(resp_protocol, ERROR_SERVICE_NOT_FOUND, "service not found");
         return;
     }
@@ -52,7 +52,7 @@ void RpcDispatcher::dispatch(AbstractProtocol::s_ptr request, AbstractProtocol::
 
     const google::protobuf::MethodDescriptor *method = service->GetDescriptor()->FindMethodByName(method_name);
     if (method == nullptr) {
-        INFOLOG("method not found, method_name:{%s} request_id:{%s}", method_name.c_str(), req_protocol->m_req_id.c_str());
+        INFOLOG("method not found, method_name:{%s} request_id:{%s}", method_name.c_str(), req_protocol->m_msg_id.c_str());
         setTinyPbError(resp_protocol, ERROR_METHOD_NOT_FOUND, "method not found");
         return;
     }
@@ -60,7 +60,7 @@ void RpcDispatcher::dispatch(AbstractProtocol::s_ptr request, AbstractProtocol::
     google::protobuf::Message * req_msg = service->GetRequestPrototype(method).New();
 
     if (!req_msg->ParseFromString(req_protocol->m_pb_data)) {
-        INFOLOG("parse request failed, method_name:{%s} request_id:{%s}", method_name.c_str(), req_protocol->m_req_id.c_str());
+        INFOLOG("parse request failed, method_name:{%s} request_id:{%s}", method_name.c_str(), req_protocol->m_msg_id.c_str());
         setTinyPbError(resp_protocol, ERROR_FAILED_DESERIALIZE, "parse request failed");
         if (req_msg) {
             delete req_msg;
@@ -69,18 +69,18 @@ void RpcDispatcher::dispatch(AbstractProtocol::s_ptr request, AbstractProtocol::
         return;
     }
 
-    INFOLOG("dispatch request, method_name:{%s} request_id:{%s}, req_msg:{%s}", method_name.c_str(), req_protocol->m_req_id.c_str(), req_msg->ShortDebugString().c_str());
+    INFOLOG("dispatch request, method_name:{%s} request_id:{%s}, req_msg:{%s}", method_name.c_str(), req_protocol->m_msg_id.c_str(), req_msg->ShortDebugString().c_str());
     
     google::protobuf::Message * resp_msg = service->GetResponsePrototype(method).New();
 
     RpcController controller;
-    controller.SetReqId(req_protocol->m_req_id);
+    controller.SetMsgId(req_protocol->m_msg_id);
     controller.SetRemoteAddr(connection->getLocalAddr());
     controller.SetLocalAddr(connection->getPeerAddr());
     service->CallMethod(method, &controller, req_msg, resp_msg, nullptr);
 
     if (!resp_msg->SerializeToString(&resp_protocol->m_pb_data)) {
-        INFOLOG("serialize response failed, method_name:{%s} request_id:{%s}", method_name.c_str(), req_protocol->m_req_id.c_str());
+        INFOLOG("serialize response failed, method_name:{%s} request_id:{%s}", method_name.c_str(), req_protocol->m_msg_id.c_str());
         setTinyPbError(resp_protocol, ERROR_FAILED_SERIALIZE, "serialize response failed");
         if (resp_msg) {
             delete resp_msg;
@@ -98,7 +98,7 @@ void RpcDispatcher::dispatch(AbstractProtocol::s_ptr request, AbstractProtocol::
     }
 
     resp_protocol->m_err_code = 0;
-    INFOLOG("dispatch success, request id:{%s} req_msg:{%s}, resp_msg:{%s}", req_protocol->getReqId().c_str(), req_msg->ShortDebugString().c_str(), resp_msg->ShortDebugString().c_str());
+    INFOLOG("dispatch success, request id:{%s} req_msg:{%s}, resp_msg:{%s}", req_protocol->getMsgId().c_str(), req_msg->ShortDebugString().c_str(), resp_msg->ShortDebugString().c_str());
 
     delete req_msg;
     req_msg = nullptr;

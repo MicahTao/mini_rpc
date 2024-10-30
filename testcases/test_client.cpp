@@ -69,9 +69,9 @@ void test_tcp_client() {
         DEBUGLOG("connect success,");
         // std::shared_ptr<rocket::StringProtocol> message= std::make_shared<rocket::StringProtocol>();
         // message->info = "hello rocket";
-        // message->setReqId("123456");
+        // message->setMsgId("123456");
         std::shared_ptr<rocket::TinyPbProtocol> message = std::make_shared<rocket::TinyPbProtocol>();
-        message->setReqId("123456789");
+        message->setMsgId("123456789");
         message->m_pb_data = "hello rocket, this is a test message for pb protocol";
         client.writeMessage(message, [](rocket::AbstractProtocol::s_ptr msg_ptr) {
             DEBUGLOG("write success: %s", std::dynamic_pointer_cast<rocket::TinyPbProtocol>(msg_ptr)->m_pb_data.c_str());
@@ -79,9 +79,9 @@ void test_tcp_client() {
         DEBUGLOG("write success")
         client.readMessage("123456789", [](rocket::AbstractProtocol::s_ptr msg_ptr) {
             auto msg = std::dynamic_pointer_cast<rocket::TinyPbProtocol>(msg_ptr);
-            DEBUGLOG("read success: %s, request id = %s", msg->m_pb_data.c_str(), msg->getReqId().c_str());
+            DEBUGLOG("read success: %s, request id = %s", msg->m_pb_data.c_str(), msg->getMsgId().c_str());
         });
-        // message->setReqId("123457");
+        // message->setMsgId("123457");
         // client.writeMessage(message, [](rocket::AbstractProtocol::s_ptr msg_ptr) {
         //     DEBUGLOG("write success again: %s", std::dynamic_pointer_cast<rocket::StringProtocol>(msg_ptr)->info.c_str());
         // });

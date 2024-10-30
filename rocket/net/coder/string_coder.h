@@ -41,7 +41,7 @@ public:
 
         std::shared_ptr<StringProtocol> msg = std::make_shared<StringProtocol>();
         msg->info = message;
-        msg->setReqId("123456");
+        msg->setMsgId("123456");
         out_messages.push_back(msg);
     }
 

@@ -62,7 +62,7 @@ public:
 
     void pushSendMessage(AbstractProtocol::s_ptr message, std::function<void(AbstractProtocol::s_ptr)> done);
 
-    void pushRecvMessage(const std::string& req_id, std::function<void(AbstractProtocol::s_ptr)> done);
+    void pushRecvMessage(const std::string& msg_id, std::function<void(AbstractProtocol::s_ptr)> done);
 
     NetAddr::s_ptr getLocalAddr() const {
         return m_local_addr;
