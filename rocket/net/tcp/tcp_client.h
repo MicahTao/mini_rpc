@@ -15,6 +15,9 @@ namespace rocket {
 class TcpClient {
 
 public:
+
+    typedef std::shared_ptr<TcpClient> s_ptr;
+
     TcpClient(const NetAddr::s_ptr & peer_addr);
 
     ~TcpClient();
@@ -26,6 +29,11 @@ public:
 
     void writeMessage(AbstractProtocol::s_ptr message, std::function<void(AbstractProtocol::s_ptr)> done);
 
+    void stop() {
+        if (m_event_loop->isLooping())  {
+            m_event_loop->stop();
+        }
+    }
 
 
 private:

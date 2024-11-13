@@ -6,12 +6,12 @@
 
 namespace rocket {
 
-class RpcCLosure : public google::protobuf::Closure {
+class RpcClosure : public google::protobuf::Closure {
 
 
 public:
-    RpcCLosure(std::function<void()> func) : m_func(func) {}
-    ~RpcCLosure() override {}
+    RpcClosure(std::function<void()> func) : m_func(func) {}
+    ~RpcClosure() override {}
 
     void Run() override {
         if (m_func) {

@@ -20,7 +20,9 @@
 #include "rocket/net/coder/tinypb_coder.h"
 #include "rocket/net/coder/tinypb_protocol.h"
 #include "rocket/net/coder/abstract_protocol.h"
-
+#include "rocket/net/rpc/rpc_channel.h"
+#include "rocket/net/rpc/rpc_closure.h"
+#include "rocket/net/rpc/rpc_controller.h"
 #include "rocket/net/rpc/rpc_dispatcher.h"
 #include "order.pb.h"
 
@@ -64,9 +66,41 @@ void test_rpc_client() {
 
 }
 
+void test_rpc_channel() {
+    rocket::IPNetAddr::s_ptr addr = std::make_shared<rocket::IPNetAddr>("127.0.0.1", 12346);
+    std::shared_ptr<rocket::RpcChannel> channel = std::make_shared<rocket::RpcChannel>(addr);
+
+    std::shared_ptr<makeOrderRequest> request = std::make_shared<makeOrderRequest>();
+    request->set_price(100);
+    request->set_goods("apple");
+
+    std::shared_ptr<makeOrderResponse> response = std::make_shared<makeOrderResponse>();
+
+    std::shared_ptr<rocket::RpcController> controller = std::make_shared<rocket::RpcController>();
+    controller->SetMsgId("99998888");
+
+    std::shared_ptr<rocket::RpcClosure> closure = std::make_shared<rocket::RpcClosure>([channel, request, response]() mutable {
+        DEBUGLOG("closure called");
+        DEBUGLOG("controller: %s", request->ShortDebugString().c_str());
+        DEBUGLOG("response: %s", response->ShortDebugString().c_str());
+        INFOLOG("Now exit eventloop");
+        channel->getTcpClient()->stop();
+        DEBUGLOG("channel count: %d", channel.use_count());
+        channel.reset();
+    });
+
+    DEBUGLOG("1channel count: %d", channel.use_count());
+    channel->Init(controller, request, response, closure);
+    Order_Stub stub(channel.get());
+    DEBUGLOG("2channel count: %d", channel.use_count());
+    stub.makeOrder(controller.get(), request.get(), response.get(), closure.get());
+    DEBUGLOG("-1channel count: %d", channel.use_count());
+}
+
 int main() {
     rocket::Config::SetGlobalConfig("/home/nio/micah/rpc/rpc/config/rocket.xml");
     rocket::Logger::InitGlobalLogger();
-    test_rpc_client();
+    // test_rpc_client();
+    test_rpc_channel();
     return 0;
 }
