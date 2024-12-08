@@ -175,6 +175,7 @@ void TcpConnection::excute() {
             auto it = m_recv_callbacks.find(msg_id);
             if (it != m_recv_callbacks.end()) {
                 it->second(re);
+                // it->second = nullptr; // if no delete, it will cause circular reference
             }
         }
 

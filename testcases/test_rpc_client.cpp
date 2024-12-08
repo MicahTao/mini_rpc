@@ -8,6 +8,8 @@
 #include <pthread.h>
 #include <string.h>
 #include <memory>
+#include <chrono>
+#include <thread>
 
 #include <google/protobuf/service.h>
 #include "rocket/common/log.h"
@@ -79,14 +81,14 @@ void test_rpc_channel() {
     std::shared_ptr<rocket::RpcController> controller = std::make_shared<rocket::RpcController>();
     controller->SetMsgId("99998888");
 
-    std::shared_ptr<rocket::RpcClosure> closure = std::make_shared<rocket::RpcClosure>([channel, request, response]() mutable {
+    std::shared_ptr<rocket::RpcClosure> closure = std::make_shared<rocket::RpcClosure>([request, response]() mutable {
         DEBUGLOG("closure called");
         DEBUGLOG("controller: %s", request->ShortDebugString().c_str());
         DEBUGLOG("response: %s", response->ShortDebugString().c_str());
         INFOLOG("Now exit eventloop");
-        channel->getTcpClient()->stop();
-        DEBUGLOG("channel count: %d", channel.use_count());
-        channel.reset();
+        // channel->getTcpClient()->stop();
+        // DEBUGLOG("channel count: %d", channel.use_count());
+        // channel.reset();
     });
 
     DEBUGLOG("1channel count: %d", channel.use_count());
@@ -95,6 +97,9 @@ void test_rpc_channel() {
     DEBUGLOG("2channel count: %d", channel.use_count());
     stub.makeOrder(controller.get(), request.get(), response.get(), closure.get());
     DEBUGLOG("-1channel count: %d", channel.use_count());
+    // std::this_thread::sleep_for(std::chrono::seconds(1));
+    // // closure = nullptr;
+    // DEBUGLOG("-2channel count: %d", channel.use_count());
 }
 
 int main() {

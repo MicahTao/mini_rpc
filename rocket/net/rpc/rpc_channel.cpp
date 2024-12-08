@@ -91,9 +91,11 @@ void RpcChannel::CallMethod(
 
                 if (m_channel->getClosure()) {
                     m_channel->getClosure()->Run();
+                    m_channel->getTcpClient()->stop();
                 }
                 DEBUGLOG("-4m channel count: %d", m_channel.use_count());
-                m_channel.reset();
+                m_channel.reset(); // avoid circular reference
+                // m_channel->m_tcp_client = nullptr; // avoid circular reference
             });
             DEBUGLOG("-3m channel count: %d", m_channel.use_count());
         });
